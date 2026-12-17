@@ -21,15 +21,24 @@ Stamps are the capture time of the frame the sample describes.
 Runs from the venv that has `fast_tissue_rec` and `surpass_vision_track`:
 
 ```bash
-/home/jbarrag3/pyvenv/surpass-phase2/bin/pip install -e .   # once
-source /opt/ros/jazzy/setup.bash
+/home/silvia/deformation_code/deform_cv/bin/python -m pip install -e .   # once
+source /opt/ros/jazzy/setup.zsh   # setup.bash if you use bash
+
+OUT=~/deformable_runs/$(date +%y-%m-%d_%H%M%S)
 
 # live camera, with the mosaic + full-frame click window
-/home/jbarrag3/pyvenv/surpass-phase2/bin/python -m deformable_tracker_ros.target_track_node \
-    --camera-name camera --show \
-    --seed akaze --seed-bbox 420 0 1500 1080 --ncc-kill 0.60 --resample-min-tracks 40 \
-    --kernel gaussian --sigma-mm 5 --smoothing 1e-4 \
-    --out ~/deformable_runs/$(date +%y-%m-%d_%H%M%S)
+/home/silvia/deformation_code/deform_cv/bin/python -m deformable_tracker_ros.target_track_node \
+    --camera-name camera \
+    --calibration /home/silvia/surpass_ws/stereo_calibration.json \
+    --seed akaze --seed-bbox 420 0 1500 1080 --ncc-kill 0.50 --resample-min-tracks 40 \
+    --seed-specularity-filter 235 --seed-specularity-dilate 31 \
+    --max-corners 2000 --min-distance 18 \
+    --kernel gaussian --sigma-mm 5 --smoothing 1e-2 --n-centers 120 \
+    --add-every 30 --add-grid 8 6 --add-min-per-cell 2 --add-max-new-per-cell 5 \
+    --ref-min-age 4 --ref-max-age 20 --ref-corr-floor 20 \
+    --color-tracks-by rbf_status \
+    --show \
+    --out $OUT
 ```
 
 Or, after `colcon build` + sourcing the workspace:
