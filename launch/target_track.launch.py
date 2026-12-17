@@ -1,4 +1,4 @@
-"""Launch the deformable target tracker node from the surpass-phase2 venv (it needs
+"""Launch the deformable target tracker node from the deform_cv venv (it needs
 fast_tissue_rec + surpass_vision_track, which the system Python does not have).
 
     ros2 launch deformable_tracker_ros target_track.launch.py show:=true
@@ -10,8 +10,8 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, OpaqueFunction
 from launch.substitutions import LaunchConfiguration
 
-_CALIB = ("/home/jbarrag3/research/surpass-phase2/deformable_datasets/global_calibration/"
-          "calibration_storz.json")
+_CALIB = "/home/silvia/surpass_ws/stereo_calibration.json"
+_PYTHON = "/home/silvia/deformation_code/deform_cv/bin/python"
 
 
 def _node(context):
@@ -21,8 +21,14 @@ def _node(context):
     cmd = [cfg["python"], "-m", "deformable_tracker_ros.target_track_node",
            "--camera-name", cfg["camera_name"], "--calibration", cfg["calibration"],
            "--seed", "akaze", "--seed-bbox", "420", "0", "1500", "1080",
-           "--ncc-kill", "0.60", "--resample-min-tracks", "40",
-           "--kernel", "gaussian", "--sigma-mm", "5", "--smoothing", "1e-4",
+           "--ncc-kill", "0.50", "--resample-min-tracks", "40",
+           "--seed-specularity-filter", "235", "--seed-specularity-dilate", "31",
+           "--max-corners", "2000", "--min-distance", "18",
+           "--kernel", "gaussian", "--sigma-mm", "5", "--smoothing", "1e-2", "--n-centers", "120",
+           "--add-every", "30", "--add-grid", "8", "6",
+           "--add-min-per-cell", "2", "--add-max-new-per-cell", "5",
+           "--ref-min-age", "4", "--ref-max-age", "20", "--ref-corr-floor", "20",
+           "--color-tracks-by", "rbf_status",
            "--out", out]
     if cfg["show"].lower() in ("1", "true", "yes"):
         cmd.append("--show")
@@ -32,7 +38,7 @@ def _node(context):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument("python", default_value="/home/jbarrag3/pyvenv/surpass-phase2/bin/python"),
+        DeclareLaunchArgument("python", default_value=_PYTHON),
         DeclareLaunchArgument("camera_name", default_value="camera"),
         DeclareLaunchArgument("calibration", default_value=_CALIB),
         DeclareLaunchArgument("out_root", default_value="~/deformable_runs"),
