@@ -19,6 +19,7 @@ setup(
     entry_points={
         "console_scripts": [
             "target_track_node = deformable_tracker_ros.target_track_node:main",
+            "robot_target_node = deformable_tracker_ros.robot_target_node:main",
         ],
     },
 )
